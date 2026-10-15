@@ -1,0 +1,159 @@
+import java.util.*;
+
+class Solution {
+    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+        for (int i = 0; i < n; i++) {
+            if (group[i] == -1) {
+                group[i] = m++;
+            }
+        }
+
+        List<List<Integer>> groupGraph = new ArrayList<>();
+        List<List<Integer>> itemGraph = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            groupGraph.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < n; i++) {
+            itemGraph.add(new ArrayList<>());
+        }
+
+        int[] groupIndegree = new int[m];
+        int[] itemIndegree = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            for (int prev : beforeItems.get(i)) {
+                if (group[prev] == group[i]) {
+                    itemGraph.get(prev).add(i);
+                    itemIndegree[i]++;
+                } else {
+                    groupGraph.get(group[prev]).add(group[i]);
+                    groupIndegree[group[i]]++;
+                }
+            }
+        }
+
+        List<Integer> groupOrder = topoSort(groupGraph, groupIndegree, m);
+
+        if (groupOrder.size() != m) {
+            return new int[0];
+        }
+
+        List<List<Integer>> itemsByGroup = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            itemsByGroup.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < n; i++) {
+            itemsByGroup.get(group[i]).add(i);
+        }
+
+        List<Integer> result = new ArrayList<>();
+
+        for (int g : groupOrder) {
+            List<Integer> items = topoSort(
+                itemGraph,
+                itemIndegree,
+                itemsByGroup.get(g)
+            );
+
+            if (items.size() != itemsByGroup.get(g).size()) {
+                return new int[0];
+            }
+
+            result.addAll(items);
+        }
+
+        int[] ans = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            ans[i] = result.get(i);
+        }
+
+        return ans;
+    }
+
+    private List<Integer> topoSort(
+        List<List<Integer>> graph,
+        int[] indegree,
+        int n
+    ) {
+        List<Integer> nodes = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            nodes.add(i);
+        }
+
+        return topoSort(graph, indegree, nodes);
+    }
+
+    private List<Integer> topoSort(
+        List<List<Integer>> graph,
+        int[] indegree,
+        List<Integer> nodes
+    ) {
+        import java.util.*;
+
+class Solution {
+    public int[] shortestAlternatingPaths(int n, int[][] redEdges, int[][] blueEdges) {
+        List<List<Integer>> red = new ArrayList<>();
+        List<List<Integer>> blue = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            red.add(new ArrayList<>());
+            blue.add(new ArrayList<>());
+        }
+
+        for (int[] edge : redEdges) {
+            red.get(edge[0]).add(edge[1]);
+        }
+
+        for (int[] edge : blueEdges) {
+            blue.get(edge[0]).add(edge[1]);
+        }
+
+        int[][] dist = new int[n][2];
+        for (int[] row : dist) {
+            Arrays.fill(row, -1);
+        }
+
+        Queue<int[]> queue = new LinkedList<>();
+        queue.offer(new int[]{0, 0});
+        queue.offer(new int[]{0, 1});
+
+        dist[0][0] = 0;
+        dist[0][1] = 0;
+
+        while (!queue.isEmpty()) {
+            int[] curr = queue.poll();
+            int node = curr[0];
+            int color = curr[1];
+
+            List<List<Integer>> graph = (color == 0) ? blue : red;
+            int nextColor = 1 - color;
+
+            for (int next : graph.get(node)) {
+                if (dist[next][nextColor] == -1) {
+                    dist[next][nextColor] = dist[node][color] + 1;
+                    queue.offer(new int[]{next, nextColor});
+                }
+            }
+        }
+
+        int[] answer = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            if (dist[i][0] == -1) {
+                answer[i] = dist[i][1];
+            } else if (dist[i][1] == -1) {
+                answer[i] = dist[i][0];
+            } else {
+                answer[i] = Math.min(dist[i][0], dist[i][1]);
+            }
+        }
+
+        return answer;
+    }
+}
